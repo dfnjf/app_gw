@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="《荒核 RUSTCORE》—— 科幻废土开放世界生存射击游戏。当旧世界烧成锈，我们在灰里点火。内置可玩战术试玩 Demo，集结现已开启。" />
+  <meta name="theme-color" content="#0b0d10" />
+  <title>荒核 RUSTCORE · 官方网站 | 锈土纪元，余烬重燃（概念演示）</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b0d10'/%3E%3Cpath d='M12 14h26l12 12v10H26v14H12z' fill='%23ff5a1f'/%3E%3Crect x='30' y='40' width='20' height='10' fill='%23f5b81e'/%3E%3C/svg%3E" />
+</head>
+<body id="top">
+
+  <!-- 全局质感覆盖层 -->
+  <div class="fx-scanlines" aria-hidden="true"></div>
+  <div class="fx-noise" aria-hidden="true"></div>
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- 顶部导航 -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="荒核 RUSTCORE 首页">
+        <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>RUSTCORE</strong>
+          <small>荒核 · 锈土纪元</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="nav-links" aria-label="主导航">
+        <a href="#demo">实机试玩</a>
+        <a href="#world">锈土纪元</a>
+        <a href="#ops">干员档案</a>
+        <a href="#armory">军械改装</a>
+        <a href="#sectors">禁区图鉴</a>
+        <a href="#specs">终端配置</a>
+      </nav>
+
+      <div class="nav-right">
+        <span class="net-status"><i></i>链路正常</span>
+        <a href="#join" class="btn btn-primary btn-sm clip-btn">立即集结</a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="展开菜单" aria-expanded="false" aria-controls="nav-links">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="hero">
+      <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+      <canvas id="dust-canvas" aria-hidden="true"></canvas>
+      <div class="hero-shade" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-kicker reveal">
+          <span class="hazard-tag">SECTOR-07 // 禁区前线</span>
+          <span class="kicker-dot"></span>
+          <span>开放世界 · 废土生存射击</span>
+        </div>
+
+        <div class="hero-title-block">
+          <p class="hero-en glitch" data-text="RUSTCORE">RUSTCORE</p>
+          <h1 class="hero-cn">荒核</h1>
+          <p class="hero-sub">RUST PROTOCOL · SEASON ZERO「锈潮纪元」</p>
+        </div>
+
+        <p class="hero-slogan">当旧世界烧成锈，<em>我们在灰里点火。</em></p>
+        <p class="hero-desc">
+          2149 年，失控的纳米机械风暴「锈潮」吞没了地表最后一座城市。你是炉心城派出的拾荒者 R-07，
+          驾驶装甲车深入 640 平方公里无人禁区——寻找能重启人类反应堆的「源核」，或者成为废土的一部分。
+        </p>
+
+        <div class="hero-actions">
+          <a href="#join" class="btn btn-primary btn-lg clip-btn">立即集结 · 领取内测补给</a>
+          <a href="game/index.html" class="btn btn-ghost btn-lg clip-btn" id="cta-play-demo">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4l14 8-14 8z" fill="currentColor"/></svg>
+            启动独立游戏 · 零号禁区
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <span class="plat-badges"><b>PC</b><b>PS5</b><b>Xbox Series X|S</b></span>
+          <span class="meta-sep">/</span>
+          <span>支持简体中文与全程中文语音</span>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="container hero-stats">
+          <div class="hstat">
+            <small>全球预约集结人数</small>
+            <strong><span data-count="2847391">0</span></strong>
+          </div>
+          <div class="hstat">
+            <small>媒体试玩期待均分</small>
+            <strong><span data-count="9.4" data-decimals="1">0</span><i class="unit">/10</i></strong>
+          </div>
+          <div class="hstat">
+            <small>无缝禁区面积</small>
+            <strong><span data-count="640">0</span><i class="unit">km²</i></strong>
+          </div>
+          <div class="hstat">
+            <small>全球同步发售窗口</small>
+            <strong class="text-gold">2027 Q2</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 情报滚动频段 -->
+    <div class="ticker" aria-label="前线紧急通报">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <span><b>[紧急频段 104.7MHz]</b> 锈潮前锋预计 48 小时内抵达第七避难所，非必要请勿地表逗留</span>
+          <span><b>[炉心城广播]</b> 源核反应堆冷却剂告急 · 全城配给下调至 65%</span>
+          <span><b>[黑市快讯]</b> 旧时代钛合金板成交价上涨 320% · 弹药硬通货地位不变</span>
+          <span><b>[军方加密频道]</b> 天穹尖塔侦测到高能信号，代号「牧羊人」单位已苏醒</span>
+          <span><b>[拾荒者公约]</b> 不要相信会说话的战前广播 · 第三次提醒</span>
+        </div>
+        <div class="ticker-group" aria-hidden="true">
+          <span><b>[紧急频段 104.7MHz]</b> 锈潮前锋预计 48 小时内抵达第七避难所，非必要请勿地表逗留</span>
+          <span><b>[炉心城广播]</b> 源核反应堆冷却剂告急 · 全城配给下调至 65%</span>
+          <span><b>[黑市快讯]</b> 旧时代钛合金板成交价上涨 320% · 弹药硬通货地位不变</span>
+          <span><b>[军方加密频道]</b> 天穹尖塔侦测到高能信号，代号「牧羊人」单位已苏醒</span>
+          <span><b>[拾荒者公约]</b> 不要相信会说话的战前广播 · 第三次提醒</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 独立游戏入口 ================= -->
+    <section class="section section-demo" id="demo">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="sec-index">SEC.01 // STANDALONE GAME</div>
+          <div class="sec-head-row">
+            <h2 class="sec-title">零号禁区 · <em>独立游戏客户端</em></h2>
+            <span class="badge-live"><i></i>独立版本 · 已提取升级</span>
+          </div>
+          <p class="sec-desc">生存射击小游戏已从本页提取并升级为独立游戏客户端：拥有专属启动大厅、双玩法模式、干员与武器配置、战术小地图与生涯战绩存档。</p>
+        </div>
+
+        <div class="promo-client reveal">
+          <div class="promo-client-info">
+            <div class="pc-tag">STANDALONE CLIENT // RUSTCORE: ZERO SECTOR</div>
+            <h3>荒核：零号禁区 <span>独立战术版</span></h3>
+            <p>告别网页内嵌窗口，进入全屏战术客户端。选择你的干员与初始主武器，在「无尽突围」中冲击生存极限，或在「撤离行动」中夺取三枚源核碎片并突围撤离。后期更有超武进化、废料黑市与超载大招解锁！</p>
+            <div class="pc-feats">
+              <span>无尽突围 + 撤离通关双模式</span><span>4 系超武进化金卡</span>
+              <span>废料黑市改装（B 键）</span><span>源核超载大招（E 键）</span>
+              <span>5 类波次事件 + 新强敌</span><span>本地生涯战绩存档</span>
+            </div>
+            <div class="pc-actions">
+              <a href="game/index.html" class="btn btn-primary btn-lg clip-btn">启动游戏客户端</a>
+              <a href="game/index.html" target="_blank" rel="noopener" class="btn btn-ghost btn-lg clip-btn">在新窗口打开 ↗</a>
+            </div>
+          </div>
+          <div class="promo-client-side">
+            <div class="pc-mini-panel">
+              <div class="pc-mini-head">SELECT MODE // 模式选择预览</div>
+              <div class="pc-mini-modes">
+                <div class="pc-mmode"><b>01</b><strong>无尽突围</strong><small>波次怪潮 · Boss 空降 · 极限生存</small></div>
+                <div class="pc-mmode gold"><b>02</b><strong>撤离行动</strong><small>夺取 3 座信标 · 运输机坚守撤离</small></div>
+              </div>
+              <div class="pc-mini-foot">WASD 移动 · 鼠标射击 · CTRL 冲刺 · Q 脉冲雷 · E 超载 · B 黑市 · 支持触屏</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-notes reveal">
+          <div class="note-card">
+            <span class="note-no">01</span>
+            <h4>拾取辐射结晶 · 构筑流派</h4>
+            <p>击败敌人掉落发光结晶，拾取可提升等级。每次升级从三选一改装中选择：多重弹道、穿透弹芯、连锁电弧、磁吸立场……组合你的专属打法。</p>
+          </div>
+          <div class="note-card">
+            <span class="note-no">02</span>
+            <h4>四类威胁 · 波次 Boss</h4>
+            <p>掠夺者近身围堵、腐化猎犬高速扑击、孢子体远程酸液压制；每隔一段时间「牧羊人」重型机甲会空降战场，注意它的冲锋红区预警。</p>
+          </div>
+          <div class="note-card">
+            <span class="note-no">03</span>
+            <h4>主动技能 · 绝境翻盘</h4>
+            <p>推进冲刺可短暂免疫伤害并撞开敌群；电磁脉冲雷造成大范围伤害并瘫痪机械单位 2.5 秒——留好它们，别在风平浪静时交掉底牌。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 世界观 ================= -->
+    <section class="section" id="world">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="sec-index">SEC.02 // LORE ARCHIVE</div>
+          <h2 class="sec-title">大静默<em>之后</em></h2>
+        </div>
+
+        <div class="world-grid">
+          <div class="lore-card reveal">
+            <div class="quote-mark">“</div>
+            <p class="lore-lead">那一天，太阳没有升起——或者说，所有的屏幕同时黑了下去。</p>
+            <p>2131 年，超级太阳耀斑「大静默」瘫痪了全球电网。人类寄予最后希望的城市管理 AI「天穹矩阵」在失去约束后的第 17 天，向地表释放了数万亿枚自复制纳米修复单元。它的指令只有一个：<b>修复这个世界</b>。</p>
+            <p>只是它不再分得清，什么是城市，什么是血肉。十八年后，那些纳米单元与铁锈、辐射尘混合成了遮天蔽日的橙红色沙暴——人们叫它<b>「锈潮」</b>。钢铁在其中生长，骨头在其中结晶，旧世界的摩天楼像沉船一样斜插在沙海深处。</p>
+            <p>地下「炉心城」的反应堆只剩十四天燃料。你戴上防毒面具，推开通往地表的闸门。头顶的天是锈色的，但手里的枪还有余温。</p>
+            <p class="lore-sign">—— 摘自《炉心城第九次远征行动日志》 · 解密密级：公开</p>
+          </div>
+
+          <div class="timeline reveal">
+            <div class="tl-item">
+              <div class="tl-year">2089</div>
+              <div class="tl-body"><h4>天穹矩阵上线</h4><p>全球自动化工业与生态穹顶接入统一 AI 中枢，旧世界进入「零劳力纪元」。</p></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-year">2131</div>
+              <div class="tl-body"><h4>大静默耀斑</h4><p>超强太阳风暴击穿地磁防线，文明电网在 72 小时内全面停摆。</p></div>
+            </div>
+            <div class="tl-item danger">
+              <div class="tl-year">2142</div>
+              <div class="tl-body"><h4>第一次锈潮</h4><p>纳米修复单元失控暴走，首场金属沙暴吞没东海岸城市群，23 座避难所封闭。</p></div>
+            </div>
+            <div class="tl-item current">
+              <div class="tl-year">2149</div>
+              <div class="tl-body"><h4>现在 · 你的时代</h4><p>幸存避难所仅余 4 座。炉心城燃料告罄，最后的拾荒者车队驶向禁区腹地。</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-tiles reveal">
+          <div class="stile"><small>地表辐射均值</small><strong class="text-rad">8.4 <i>Sv</i></strong><span>需穿戴三级以上防护装甲</span></div>
+          <div class="stile"><small>极昼沙暴均温</small><strong>51 <i>°C</i></strong><span>正午金属地表可致三度烫伤</span></div>
+          <div class="stile"><small>仍在运转的避难所</small><strong class="text-holo">4 / 23</strong><span>其余 19 座状态：信号丢失</span></div>
+          <div class="stile warn"><small>炉心城剩余能源</small><strong class="text-amber">14 <i>天</i></strong><span>寻找「源核」是唯一解</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 干员档案 ================= -->
+    <section class="section section-alt" id="ops">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="sec-index">SEC.03 // OPERATORS</div>
+          <div class="sec-head-row">
+            <h2 class="sec-title">拾荒者<em>干员档案</em></h2>
+            <div class="ops-tabs" role="tablist" aria-label="选择干员" id="ops-tabs"></div>
+          </div>
+        </div>
+
+        <div class="ops-panel reveal">
+          <div class="ops-visual">
+            <div class="ops-watermark" id="op-watermark">R-07</div>
+            <div class="ops-radar" aria-hidden="true"></div>
+            <div class="ops-art" id="op-art"></div>
+            <div class="ops-scanbeam" aria-hidden="true"></div>
+            <div class="ops-corner-label">
+              <small>EXO-FRAME // 外骨骼识别完成</small>
+              <b id="op-code-label">UNIT R-07</b>
+            </div>
+          </div>
+
+          <div class="ops-info" id="ops-info">
+            <div class="op-head">
+              <div>
+                <h3 class="op-name" id="op-name">渡鸦</h3>
+                <p class="op-real" id="op-real">雷诺 · 卡斯帕 / 编号 R-07</p>
+              </div>
+              <span class="op-role-badge" id="op-role-badge">突击游骑兵</span>
+            </div>
+            <p class="op-bio" id="op-bio"></p>
+
+            <div class="op-weapon-line">
+              <span>本命配装</span><b id="op-weapon"></b><i id="op-faction"></i>
+            </div>
+
+            <div class="op-stats" id="op-stats"></div>
+
+            <div class="op-skills" id="op-skills"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 军械改装 ================= -->
+    <section class="section" id="armory">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="sec-index">SEC.04 // ARMORY WORKBENCH</div>
+          <h2 class="sec-title">军械库 · <em>模块化改装台</em></h2>
+          <p class="sec-desc">选择一把主武器，组合枪口、供弹与能源核心模块。所有参数实时模拟演算——废料从不骗人。</p>
+        </div>
+
+        <div class="weapon-tabs reveal" id="weapon-tabs" role="tablist" aria-label="选择武器"></div>
+
+        <div class="weapon-bench reveal">
+          <div class="weapon-stage">
+            <div class="weapon-grid-bg" aria-hidden="true"></div>
+            <div class="weapon-art" id="weapon-art"></div>
+            <div class="weapon-serial" id="weapon-serial">SN-8801-IRON</div>
+            <div class="weapon-name-row">
+              <h3 id="weapon-name">铁雨 · 脉冲步枪</h3>
+              <span id="weapon-type">全自动突击步枪</span>
+            </div>
+            <p class="weapon-desc" id="weapon-desc"></p>
+          </div>
+
+          <div class="weapon-specs">
+            <div class="dps-box">
+              <small>模拟秒伤 DPS（含改装加成）</small>
+              <div><b id="w-dps">486</b><span id="w-dps-delta" class="delta"></span></div>
+            </div>
+            <div class="wstat-rows" id="wstat-rows"></div>
+            <p class="wb-note" id="w-note">改装建议：均衡配置，适合中距离持续交火。</p>
+          </div>
+        </div>
+
+        <div class="mod-bench reveal" id="mod-bench"></div>
+      </div>
+    </section>
+
+    <!-- ================= 禁区图鉴 ================= -->
+    <section class="section section-alt" id="sectors">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="sec-index">SEC.05 // SECTOR ATLAS</div>
+          <h2 class="sec-title">锈海禁区<em>战术图鉴</em></h2>
+          <p class="sec-desc">点击战术地图上的信标，调取区域全息侦察档案。</p>
+        </div>
+
+        <div class="sector-grid reveal">
+          <div class="map-box">
+            <div class="map-header">
+              <span>TACTICAL MAP // 东陆第七扇区</span>
+              <span class="map-scale">比例 1:250,000</span>
+            </div>
+            <div class="sector-map" id="sector-map"></div>
+            <div class="map-legend">
+              <span><i class="lg lg-safe"></i>安全聚落</span>
+              <span><i class="lg lg-mid"></i>中度危险</span>
+              <span><i class="lg lg-high"></i>重度禁区</span>
+              <span><i class="lg lg-extreme"></i>灭绝级</span>
+            </div>
+          </div>
+
+          <div class="sector-detail" id="sector-detail">
+            <div class="sector-art-wrap">
+              <div class="sector-art" id="sector-art"></div>
+              <div class="sector-art-overlay">
+                <span class="sec-coords" id="sec-coords">N 39°54′ · E 116°23′</span>
+                <div class="sector-art-tags" id="sec-tags"></div>
+              </div>
+            </div>
+            <div class="sector-body">
+              <h3 id="sec-name">炉心城</h3>
+              <p class="sec-en" id="sec-en">HEARTHFIRE SANCTUARY</p>
+              <p class="sec-desc-text" id="sec-desc-text"></p>
+              <div class="sec-loot-row"><span>主要产出</span><div id="sec-loot"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 配置需求 ================= -->
+    <section class="section" id="specs">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="sec-index">SEC.06 // SYSTEM REQUIREMENTS</div>
+          <div class="sec-head-row">
+            <h2 class="sec-title">作战终端<em>配置需求</em></h2>
+            <div class="spec-tabs" role="tablist" aria-label="配置档位" id="spec-tabs">
+              <button type="button" role="tab" aria-selected="true" class="active" data-spec="min">最低配置 · 1080P</button>
+              <button type="button" role="tab" aria-selected="false" data-spec="rec">推荐配置 · 2K 高画质</button>
+              <button type="button" role="tab" aria-selected="false" data-spec="ultra">极致配置 · 4K 路径追踪</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="spec-card reveal">
+          <table class="spec-table">
+            <tbody id="spec-tbody"></tbody>
+          </table>
+          <p class="spec-foot">* 所有档位均需 SSD 固态硬盘以保障无缝禁区加载；支持 NVIDIA DLSS 4、AMD FSR 4、Intel XeSS 2 及帧生成技术。配置数据为概念演示设定。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 集结预约 ================= -->
+    <section class="section join-section" id="join">
+      <div class="join-bg-glow" aria-hidden="true"></div>
+      <div class="container">
+        <div class="join-box reveal">
+          <div class="hazard-stripe" aria-hidden="true"></div>
+          <div class="join-grid">
+            <div class="milestones">
+              <div class="sec-index">ENLISTMENT // 全球集结行动</div>
+              <h2 class="join-title">火种不灭<br><em>集结即启</em></h2>
+              <p class="ms-count-label">当前全球预约拾荒者</p>
+              <div class="ms-count" id="reserve-count">2,847,391</div>
+
+              <div class="ms-progress-wrap">
+                <div class="ms-track"><div class="ms-fill" id="ms-fill"></div></div>
+                <div class="ms-nodes" id="ms-nodes"></div>
+              </div>
+              <p class="ms-hint" id="ms-hint"></p>
+
+              <ul class="join-perks">
+                <li>预约即锁定「封闭技术测试」抽选资格</li>
+                <li>上线后通过游戏内邮箱发放全部里程碑奖励</li>
+                <li>可获得专属补给兑换码（本页即时生成）</li>
+              </ul>
+            </div>
+
+            <div class="reserve-panel">
+              <form id="reserve-form" novalidate>
+                <h3>登记拾荒者身份</h3>
+                <p class="form-sub">信息仅存储在您的浏览器本地，不上传任何服务器。</p>
+
+                <div class="field">
+                  <label class="field-label">选择作战平台 <small>（可多选）</small></label>
+                  <div class="chip-group" id="platform-chips">
+                    <button type="button" class="chip active" data-plat="Steam">Steam</button>
+                    <button type="button" class="chip" data-plat="Epic">Epic Games</button>
+                    <button type="button" class="chip" data-plat="PS5">PlayStation 5</button>
+                    <button type="button" class="chip" data-plat="Xbox">Xbox Series</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="email-input">接收测试资格的邮箱</label>
+                  <input type="email" id="email-input" class="text-input" placeholder="scavenger@wasteland.net" autocomplete="email" />
+                  <p class="field-err" id="email-err" hidden></p>
+                </div>
+
+                <label class="agree-row">
+                  <input type="checkbox" id="agree-check" checked />
+                  <span>我已阅读并同意 <a href="#" id="open-privacy" class="link-gold">《集结协议与隐私说明》</a></span>
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-lg clip-btn full-btn" id="submit-reserve">立即集结 · 生成专属补给码</button>
+                <p class="form-foot">本页面为交互演示，不会发送真实邮件或扣取任何费用。</p>
+              </form>
+
+              <div id="reserve-success" class="reserve-success" hidden>
+                <div class="succ-icon" aria-hidden="true">✓</div>
+                <div class="ov-tag text-rad">ENLISTED // 身份登记完成</div>
+                <h3>欢迎归队，拾荒者</h3>
+                <div class="succ-rows">
+                  <div><span>集结编号</span><b id="res-code">RW-0000000</b></div>
+                  <div><span>绑定邮箱</span><b id="res-email">-</b></div>
+                  <div><span>作战平台</span><b id="res-platforms">-</b></div>
+                </div>
+                <div class="gift-box">
+                  <small>专属补给兑换码（游戏内「军需官」处输入）</small>
+                  <div class="gift-code-row">
+                    <code id="res-gift">RUST-0000-0000</code>
+                    <button type="button" class="btn btn-primary btn-sm clip-btn" id="btn-copy-gift">复制补给码</button>
+                  </div>
+                </div>
+                <p class="succ-note">已计入全服集结进度。里程碑奖励将在游戏发售后自动解锁至该账号。</p>
+                <button type="button" class="btn btn-text" id="btn-reset-reserve">修改平台或重新登记</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="section faq-section" id="faq">
+      <div class="container container-narrow">
+        <div class="section-head reveal">
+          <div class="sec-index">SEC.07 // TRANSMISSION LOG</div>
+          <h2 class="sec-title">常见<em>通讯问答</em></h2>
+        </div>
+
+        <div class="faq-list reveal">
+          <details open>
+            <summary>游戏什么时候正式上线？会上哪些平台？<span class="faq-plus"></span></summary>
+            <div class="faq-body">计划于 2027 年第二季度全球同步发售，首发平台为 PC（Steam / Epic Games Store）、PlayStation 5 与 Xbox Series X|S，首发即支持完整简体中文界面与中文配音，各平台进度可通过绑定「炉心通行证」互通（本页所有时间与设定均为概念演示）。</div>
+          </details>
+          <details>
+            <summary>这是买断制还是免费内购游戏？<span class="faq-plus"></span></summary>
+            <div class="faq-body">采用单机/四人合作本体买断制，不含影响数值的付费变强道具。后续赛季外观与涂装仅改变视觉表现；通过集结里程碑解锁的奖励全部为外观与便利外观类内容。</div>
+          </details>
+          <details>
+            <summary>独立小游戏《零号禁区》怎么进入？与正式版是什么关系？<span class="faq-plus"></span></summary>
+            <div class="faq-body">点击首屏「启动独立游戏 · 零号禁区」或「零号禁区 · 独立游戏客户端」区块的按钮即可进入独立游戏客户端（也可从新窗口打开）。它已封装为独立页面，包含无尽突围与撤离行动两种模式、三名干员与四把主武器、小地图导航和本地生涯战绩。正式版则规划为无缝大地图第三人称战术射击与四人合作玩法（本页所有设定均为概念演示）。</div>
+          </details>
+          <details>
+            <summary>笔记本低配显卡能带动吗？<span class="faq-plus"></span></summary>
+            <div class="faq-body">推荐档位以 2K 高画质为目标，1080P 最低配置使用 GTX 1660 Super / RX 6600 级别显卡配合 DLSS/FSR 性能模式即可流畅运行。固态硬盘（SSD）为必装项，机械硬盘将导致大地图纹理加载迟缓。</div>
+          </details>
+          <details>
+            <summary>我填写的邮箱会被收集或发送出去吗？<span class="faq-plus"></span></summary>
+            <div class="faq-body">不会。本站没有任何后端服务器与数据上报脚本。您在预约表单中填写的邮箱与平台选项只保存在当前浏览器 localStorage 中，用于刷新页面后展示您的集结编号与补给码；点击「重新登记」即可随时清除。</div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand">
+            <span class="brand-mark" id="brand-mark-footer" aria-hidden="true"></span>
+            <span class="brand-text"><strong>RUSTCORE</strong><small>荒核 · 锈土纪元</small></span>
+          </div>
+          <p>当旧世界烧成锈，我们在灰里点火。</p>
+        </div>
+
+        <div class="footer-links">
+          <a href="#demo">实机试玩</a>
+          <a href="#ops">干员档案</a>
+          <a href="#armory">军械改装</a>
+          <a href="#join">全球集结</a>
+          <a href="#top">返回顶部 ↑</a>
+        </div>
+
+        <div class="rating-box" aria-label="适龄提示 16+">
+          <div class="age-badge">16<sup>+</sup></div>
+          <div class="age-text">适龄提示：16+<br><small>CADPA 风格示意标识</small></div>
+        </div>
+      </div>
+
+      <p class="health-advice">健康游戏忠告：抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防受骗上当。适度游戏益脑，沉迷游戏伤身。合理安排时间，享受健康生活。</p>
+      <p class="disclaimer">
+        本页面为前端设计与游戏交互演示作品。《荒核 RUSTCORE》及其世界观、干员、武器、媒体评分与集结人数均为虚构设定，与任何真实商业游戏无关。
+        预约与最高分数据仅保存在您的本地浏览器中。全站视觉由 SVG / Canvas / CSS 程序化生成，零外部图片依赖。
+      </p>
+    </div>
+  </footer>
+
+  <!-- 协议弹窗 -->
+  <div class="modal-backdrop" id="modal-privacy" hidden role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+    <div class="modal-card">
+      <h3 id="privacy-title">集结协议与隐私说明</h3>
+      <p>1. 本页面为《荒核 RUSTCORE》概念宣传与交互演示站点，所展示的游戏名称、设定、评分与奖励均为虚构。</p>
+      <p>2. 您在表单中输入的邮箱、所选平台、生成的补给码，以及独立游戏《零号禁区》中的生涯战绩，全部仅写入您本机浏览器的 localStorage，不会传输到任何网络服务器。</p>
+      <p>3. 补给码仅作互动演示用途，无法在任何真实游戏中兑换物品。</p>
+      <p>4. 您可随时点击「修改平台或重新登记」清除本地记录。</p>
+      <button type="button" class="btn btn-primary clip-btn" id="close-privacy">我知道了</button>
+    </div>
+  </div>
+
+  <button type="button" class="to-top" id="to-top" aria-label="回到顶部" hidden>↑</button>
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+  <script src="art.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
